@@ -1,0 +1,3 @@
+# Local release check before a merge: the plugin and marketplace manifests must validate.
+# Copyright (c) 2026 Squatch.cc LLC
+e2e = ["claude plugin validate ."]
