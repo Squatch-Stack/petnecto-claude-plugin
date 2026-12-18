@@ -1,0 +1,62 @@
+# Every pull request and push: the manifests are valid JSON with the fields Claude needs, the repository tracks only
+# the files we publish, and no secret is in the history (gitleaks, a pinned release checked against its published SHA-256). No secrets are used here.
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted","linux","x64","squatch-ci"]') || 'ubuntu-24.04' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Manifests
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          p = json.load(open(".claude-plugin/plugin.json"))
+          m = json.load(open(".claude-plugin/marketplace.json"))
+          s = json.load(open(".mcp.json"))
+          assert p["name"] == "petnecto" and p.get("version") and p.get("description"), "plugin.json"
+          assert any(x["name"] == p["name"] for x in m["plugins"]), "marketplace lists the plugin"
+          url = s["mcpServers"]["petnecto"]["url"]
+          assert url == "https://petnecto.com/mcp", url
+          print("manifests ok")
+          PY
+      - name: Only the files we publish
+        run: |
+          set -euo pipefail
+          want='.claude-plugin/icon.png
+          .claude-plugin/marketplace.json
+          .claude-plugin/plugin.json
+          .github/pull_request_template.md
+          .github/workflows/ci.yml
+          .gitignore
+          .gitleaks.toml
+          .mcp.json
+          CONTRIBUTING.md
+          LICENSE
+          README.md
+          SECURITY.md
+          llms.txt
+          skills/find-a-pet/SKILL.md'
+          got=$(git ls-files | LC_ALL=C sort)
+          want=$(printf '%s\n' "$want" | sed 's/^ *//' | LC_ALL=C sort)
+          if [ "$got" != "$want" ]; then
+            echo "tracked files differ from the published list:"; diff <(echo "$want") <(echo "$got") || true; exit 1
+          fi
+          echo "tracked files ok ($(echo "$got" | wc -l))"
+      - name: Secrets (gitleaks)
+        env:
+          GL_VERSION: "8.30.1"
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GL_VERSION}"
+          tar="gitleaks_${GL_VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "$base/$tar"
+          curl -fsSL "$base/gitleaks_${GL_VERSION}_checksums.txt" | grep " $tar\$" | sha256sum -c -
+          tar xzf "$tar" gitleaks
+          ./gitleaks git --redact --no-banner --config .gitleaks.toml .

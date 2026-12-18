@@ -1,0 +1,27 @@
+# Petnecto for Claude
+
+> A Claude plugin and plugin marketplace for Petnecto: adoptable shelter pets for people and their AI assistants. It connects Claude to Petnecto's read-only MCP server (`https://petnecto.com/mcp`) and adds a short skill on searching well and handing people over to the shelter.
+
+Links are repository-relative paths.
+
+## Start here
+
+- [Petnecto for Claude](README.md): what the plugin does and how to install it.
+- [Finding an adoptable pet with Petnecto](skills/find-a-pet/SKILL.md): the skill Claude follows when someone wants to adopt.
+- [Contributing](CONTRIBUTING.md): every change comes in as a pull request and is reviewed before it lands.
+
+## Plugin files
+
+- [.claude-plugin/plugin.json](.claude-plugin/plugin.json): the plugin manifest.
+- [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json): this repository as a one-plugin marketplace.
+- [.mcp.json](.mcp.json): the remote MCP server the plugin connects to.
+
+## Checks
+
+- [.github/workflows/ci.yml](.github/workflows/ci.yml): on every pull request, the manifests are checked and the history is scanned for secrets.
+- [Pull request template](.github/pull_request_template.md)
+
+## Optional
+
+- [Security](SECURITY.md): report a vulnerability privately with GitHub's Report a vulnerability button, not in a public issue.
+- [License](LICENSE): MIT.

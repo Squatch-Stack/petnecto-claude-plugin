@@ -1,0 +1,13 @@
+{
+  "name": "petnecto",
+  "owner": { "name": "Squatch Stack", "url": "https://petnecto.com/" },
+  "metadata": { "description": "Petnecto's plugins for Claude: adoptable shelter pets, read-only." },
+  "plugins": [
+    {
+      "name": "petnecto",
+      "source": "./",
+      "description": "Find adoptable shelter pets and how to reach the shelter. Read-only, no sign-in, 10 languages.",
+      "category": "lifestyle"
+    }
+  ]
+}

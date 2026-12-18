@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "petnecto": { "type": "http", "url": "https://petnecto.com/mcp" }
+  }
+}
